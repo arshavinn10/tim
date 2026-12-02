@@ -1,18 +1,21 @@
 <?php
 
+use App\Http\Controllers\ContactMessageController;
+use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome', ['page' => 'home'])->name('home');
-Route::view('/profil-sekolah', 'welcome', ['page' => 'profil'])->name('profil');
-Route::view('/visi-misi', 'welcome', ['page' => 'visi'])->name('visi');
-Route::view('/sejarah', 'welcome', ['page' => 'sejarah'])->name('sejarah');
-Route::view('/program-studi', 'welcome', ['page' => 'program'])->name('program');
-Route::view('/kegiatan', 'welcome', ['page' => 'kegiatan'])->name('kegiatan');
-Route::view('/kegiatan/galeri-foto', 'welcome', ['page' => 'foto'])->name('foto');
-Route::view('/kegiatan/galeri-video', 'welcome', ['page' => 'video'])->name('video');
-Route::view('/kegiatan/prestasi', 'welcome', ['page' => 'prestasi'])->name('prestasi');
-Route::view('/ekstrakurikuler', 'welcome', ['page' => 'ekskul'])->name('ekskul');
-Route::get('/ekstrakurikuler/{slug}', function (string $slug) {
-    return view('welcome', ['page' => 'detail', 'slug' => $slug]);
-})->name('ekskul.detail');
-Route::view('/kontak', 'welcome', ['page' => 'kontak'])->name('kontak');
+Route::get('/', [PageController::class, 'show'])->defaults('page', 'home')->name('home');
+Route::get('/profil-sekolah', [PageController::class, 'show'])->defaults('page', 'profil')->name('profil');
+Route::get('/visi-misi', [PageController::class, 'show'])->defaults('page', 'visi')->name('visi');
+Route::get('/sejarah', [PageController::class, 'show'])->defaults('page', 'sejarah')->name('sejarah');
+Route::get('/program-studi', [PageController::class, 'show'])->defaults('page', 'program')->name('program');
+Route::get('/kegiatan', [PageController::class, 'show'])->defaults('page', 'kegiatan')->name('kegiatan');
+Route::get('/kegiatan/galeri-foto', [PageController::class, 'show'])->defaults('page', 'foto')->name('foto');
+Route::get('/kegiatan/galeri-video', [PageController::class, 'show'])->defaults('page', 'video')->name('video');
+Route::get('/kegiatan/prestasi', [PageController::class, 'show'])->defaults('page', 'prestasi')->name('prestasi');
+Route::get('/ekstrakurikuler', [PageController::class, 'show'])->defaults('page', 'ekskul')->name('ekskul');
+Route::get('/ekstrakurikuler/{slug}', [PageController::class, 'extracurricular'])->name('ekskul.detail');
+Route::get('/kontak', [PageController::class, 'contact'])->name('kontak');
+Route::post('/kontak', [ContactMessageController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('contact.store');
