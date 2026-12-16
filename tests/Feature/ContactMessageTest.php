@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\ContactMessage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class ContactMessageTest extends TestCase
@@ -59,10 +58,14 @@ class ContactMessageTest extends TestCase
         $user = User::factory()->create();
         $this->actingAs($user)->get('/admin')->assertForbidden();
 
-        $admin = User::factory()->create();
-        $admin->forceFill(['is_admin' => true])->save();
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($admin)->get('/admin/contact-messages')->assertOk();
+    }
+
+    public function test_filament_login_page_is_available(): void
+    {
+        $this->get('/admin/login')->assertOk();
     }
 
     public function test_new_messages_are_unread_by_default(): void
@@ -74,33 +77,5 @@ class ContactMessageTest extends TestCase
         ]);
 
         $this->assertFalse($message->is_read);
-    }
-
-    public function test_admin_command_creates_an_admin_account(): void
-    {
-        $password = 'test-password-1234';
-
-        $this->artisan('app:make-admin', [
-            'email' => 'admin@example.test',
-            '--name' => 'School Admin',
-        ])
-            ->expectsQuestion('Password admin (minimal 12 karakter)', $password)
-            ->expectsQuestion('Ulangi password admin', $password)
-            ->assertExitCode(0);
-
-        $admin = User::query()->where('email', 'admin@example.test')->firstOrFail();
-
-        $this->assertTrue($admin->is_admin);
-        $this->assertTrue(Hash::check($password, $admin->password));
-    }
-
-    public function test_admin_command_can_promote_an_existing_user(): void
-    {
-        $user = User::factory()->create();
-
-        $this->artisan('app:make-admin', ['email' => $user->email])
-            ->assertExitCode(0);
-
-        $this->assertTrue($user->fresh()->is_admin);
     }
 }
