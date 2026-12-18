@@ -18,6 +18,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Auth;
 
 class BeritaResource extends Resource
 {
@@ -52,7 +53,7 @@ class BeritaResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Hidden::make('created_by')->default(fn (): ?int => auth()->id()),
+            Hidden::make('created_by')->default(fn () => Auth::id()),
             Select::make('type')
                 ->label('Jenis konten')
                 ->options(['berita' => 'Berita', 'pengumuman' => 'Pengumuman'])
