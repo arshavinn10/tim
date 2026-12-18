@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Filament\Resources\Posts;
+namespace App\Filament\Resources\Berita;
 
+use App\Filament\Resources\Berita\Pages\ManageBerita;
 use App\Filament\Resources\Concerns\HasContentTableActions;
-use App\Filament\Resources\Posts\Pages\ManagePosts;
-use App\Models\Post;
+use App\Models\Berita;
 use BackedEnum;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Hidden;
@@ -19,11 +19,11 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
-class PostResource extends Resource
+class BeritaResource extends Resource
 {
     use HasContentTableActions;
 
-    protected static ?string $model = Post::class;
+    protected static ?string $model = Berita::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedNewspaper;
 
@@ -31,7 +31,7 @@ class PostResource extends Resource
 
     public static function getNavigationLabel(): string
     {
-        return 'Berita & Pengumuman';
+        return 'Berita';
     }
 
     public static function getNavigationGroup(): ?string
@@ -46,7 +46,7 @@ class PostResource extends Resource
 
     public static function getPluralModelLabel(): string
     {
-        return 'berita dan pengumuman';
+        return 'berita';
     }
 
     public static function form(Schema $schema): Schema
@@ -92,7 +92,7 @@ class PostResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => ManagePosts::route('/'),
+            'index' => ManageBerita::route('/'),
         ];
     }
 }

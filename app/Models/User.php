@@ -35,9 +35,9 @@ class User extends Authenticatable implements FilamentUser
         'password' => 'hashed',
     ];
 
-    public function majors(): HasMany
+    public function kehalian(): HasMany
     {
-        return $this->hasMany(Major::class, 'created_by');
+        return $this->hasMany(Keahlian::class, 'created_by');
     }
 
     public function facilities(): HasMany
@@ -45,14 +45,14 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(Facility::class, 'created_by');
     }
 
-    public function posts(): HasMany
+    public function berita(): HasMany
     {
-        return $this->hasMany(Post::class, 'created_by');
+        return $this->hasMany(Berita::class, 'created_by');
     }
 
-    public function achievements(): HasMany
+    public function prestasi(): HasMany
     {
-        return $this->hasMany(Achievement::class, 'created_by');
+        return $this->hasMany(Prestasi::class, 'created_by');
     }
 
     public function admissions(): HasMany

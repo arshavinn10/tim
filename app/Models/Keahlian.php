@@ -5,24 +5,23 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class Post extends Model
+class Keahlian extends Model
 {
+    protected $table = 'kehalian';
+
     protected $fillable = [
         'created_by',
-        'type',
-        'title',
+        'name',
         'slug',
-        'excerpt',
-        'body',
+        'description',
         'image_path',
-        'status',
-        'published_at',
+        'is_active',
     ];
 
     protected function casts(): array
     {
         return [
-            'published_at' => 'datetime',
+            'is_active' => 'boolean',
         ];
     }
 

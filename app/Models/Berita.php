@@ -5,21 +5,26 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class Major extends Model
+class Berita extends Model
 {
+    protected $table = 'berita';
+
     protected $fillable = [
         'created_by',
-        'name',
+        'type',
+        'title',
         'slug',
-        'description',
+        'excerpt',
+        'body',
         'image_path',
-        'is_active',
+        'status',
+        'published_at',
     ];
 
     protected function casts(): array
     {
         return [
-            'is_active' => 'boolean',
+            'published_at' => 'datetime',
         ];
     }
 

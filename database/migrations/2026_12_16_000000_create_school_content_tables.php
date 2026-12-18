@@ -22,7 +22,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('majors', function (Blueprint $table) {
+        Schema::create('kehalian', function (Blueprint $table) {
             $table->id();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->string('name', 120);
@@ -44,7 +44,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('berita', function (Blueprint $table) {
             $table->id();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->string('type', 20);
@@ -58,7 +58,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('achievements', function (Blueprint $table) {
+        Schema::create('prestasi', function (Blueprint $table) {
             $table->id();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->string('title', 200);
@@ -111,10 +111,10 @@ return new class extends Migration
         Schema::dropIfExists('extracurriculars');
         Schema::dropIfExists('gallery_items');
         Schema::dropIfExists('admissions');
-        Schema::dropIfExists('achievements');
-        Schema::dropIfExists('posts');
+        Schema::dropIfExists('prestasi');
+        Schema::dropIfExists('berita');
         Schema::dropIfExists('facilities');
-        Schema::dropIfExists('majors');
+        Schema::dropIfExists('kehalian');
         Schema::dropIfExists('school_profiles');
     }
 };
