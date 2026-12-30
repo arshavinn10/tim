@@ -24,32 +24,19 @@ class AllModelsSeeder extends Seeder
         $now = now();
 
         DB::table('users')->updateOrInsert(
-            ['email' => 'admin@example.com'],
+            ['email' => 'admin@gmail.com'],
             [
                 'name' => 'Administrator',
                 'role' => User::ROLE_ADMIN,
                 'email_verified_at' => $now,
-                'password' => Hash::make('password'),
+                'password' => Hash::make('admin123'),
                 'remember_token' => null,
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
         );
 
-        DB::table('users')->updateOrInsert(
-            ['email' => 'customer@example.com'],
-            [
-                'name' => 'Customer',
-                'role' => User::ROLE_CUSTOMER,
-                'email_verified_at' => $now,
-                'password' => Hash::make('password'),
-                'remember_token' => null,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
-        );
-
-        $admin = User::where('email', 'admin@example.com')->firstOrFail();
+        $admin = User::where('email', 'admin@gmail.com')->firstOrFail();
 
         SchoolProfile::updateOrCreate(
             ['school_name' => 'SMK Contoh Indonesia'],
