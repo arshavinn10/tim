@@ -24,19 +24,19 @@ class AllModelsSeeder extends Seeder
         $now = now();
 
         DB::table('users')->updateOrInsert(
-            ['email' => 'admin@gmail.com'],
+            ['email' => 'Admin01@gmail.com'],
             [
-                'name' => 'Administrator',
+                'name' => 'Admin 1',
                 'role' => User::ROLE_ADMIN,
                 'email_verified_at' => $now,
-                'password' => Hash::make('admin123'),
+                'password' => Hash::make('ADMIN 01'),
                 'remember_token' => null,
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
         );
 
-        $admin = User::where('email', 'admin@gmail.com')->firstOrFail();
+        $admin = User::where('email', 'Admin01@gmail.com')->firstOrFail();
 
         SchoolProfile::updateOrCreate(
             ['school_name' => 'SMK Contoh Indonesia'],
