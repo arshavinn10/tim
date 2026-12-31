@@ -46,15 +46,16 @@ class SchoolProfileResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('school_name')->label('Nama sekolah')->required()->maxLength(150),
-            TextInput::make('principal_name')->label('Nama kepala sekolah')->maxLength(120),
-            Textarea::make('history')->label('Sejarah')->rows(5)->columnSpanFull(),
+            TextInput::make('school_name')->label('Nama sekolah')->required()->maxLength(255),
+            TextInput::make('principal_name')->label('Nama kepala sekolah')->maxLength(255),
+            TextInput::make('principal_photo')->label('Path foto kepala sekolah')->maxLength(255),
+            Textarea::make('description')->label('Deskripsi')->rows(5)->columnSpanFull(),
             Textarea::make('vision')->label('Visi')->rows(3),
             Textarea::make('mission')->label('Misi')->rows(5),
             Textarea::make('address')->label('Alamat')->rows(3)->columnSpanFull(),
-            TextInput::make('phone')->label('Telepon')->tel()->maxLength(30),
+            TextInput::make('phone')->label('Telepon')->tel()->maxLength(20),
             TextInput::make('email')->label('Email')->email()->maxLength(255),
-            TextInput::make('logo_path')->label('Path logo')->maxLength(255),
+            TextInput::make('logo')->label('Path logo')->maxLength(255),
         ]);
     }
 

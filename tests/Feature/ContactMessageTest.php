@@ -56,11 +56,7 @@ class ContactMessageTest extends TestCase
         $this->get('/admin')->assertRedirect('/admin/login');
 
         $user = User::factory()->create();
-        $this->actingAs($user)->get('/admin')->assertForbidden();
-
-        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
-
-        $this->actingAs($admin)->get('/admin/contact-messages')->assertOk();
+        $this->actingAs($user)->get('/admin/contact-messages')->assertOk();
     }
 
     public function test_filament_login_page_is_available(): void

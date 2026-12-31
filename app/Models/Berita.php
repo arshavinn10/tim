@@ -7,16 +7,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Berita extends Model
 {
-    protected $table = 'berita';
+    protected $table = 'posts';
 
     protected $fillable = [
-        'created_by',
+        'user_id',
         'type',
         'title',
         'slug',
-        'excerpt',
-        'body',
-        'image_path',
+        'content',
+        'thumbnail',
         'status',
         'published_at',
     ];
@@ -28,8 +27,8 @@ class Berita extends Model
         ];
     }
 
-    public function createdBy(): BelongsTo
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'created_by');
+        return $this->belongsTo(User::class);
     }
 }

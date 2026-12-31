@@ -10,7 +10,6 @@ use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -25,6 +24,8 @@ class BeritaResource extends Resource
     use HasContentTableActions;
 
     protected static ?string $model = Berita::class;
+
+    protected static ?string $slug = 'posts';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedNewspaper;
 
@@ -53,16 +54,15 @@ class BeritaResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Hidden::make('created_by')->default(fn () => Auth::id()),
+            Hidden::make('user_id')->default(fn () => Auth::id()),
             Select::make('type')
                 ->label('Jenis konten')
                 ->options(['berita' => 'Berita', 'pengumuman' => 'Pengumuman'])
                 ->required(),
-            TextInput::make('title')->label('Judul')->required()->maxLength(200),
-            TextInput::make('slug')->label('Slug URL')->required()->maxLength(180)->unique(ignoreRecord: true),
-            Textarea::make('excerpt')->label('Ringkasan')->rows(3)->columnSpanFull(),
-            RichEditor::make('body')->label('Isi konten')->required()->columnSpanFull(),
-            TextInput::make('image_path')->label('Path gambar utama')->maxLength(255),
+            TextInput::make('title')->label('Judul')->required()->maxLength(255),
+            TextInput::make('slug')->label('Slug URL')->required()->maxLength(255)->unique(ignoreRecord: true),
+            RichEditor::make('content')->label('Isi konten')->required()->columnSpanFull(),
+            TextInput::make('thumbnail')->label('Path gambar utama')->maxLength(255),
             Select::make('status')
                 ->label('Status')
                 ->options(['draft' => 'Draf', 'published' => 'Terbit'])
@@ -78,7 +78,7 @@ class BeritaResource extends Resource
             TextColumn::make('title')->label('Judul')->searchable()->sortable(),
             TextColumn::make('type')->label('Jenis')->badge(),
             TextColumn::make('status')->label('Status')->badge(),
-            TextColumn::make('createdBy.name')->label('Penulis')->toggleable(),
+            TextColumn::make('user.name')->label('Penulis')->toggleable(),
             TextColumn::make('published_at')->label('Waktu terbit')->dateTime('d M Y, H:i')->sortable(),
         ], [
             SelectFilter::make('type')

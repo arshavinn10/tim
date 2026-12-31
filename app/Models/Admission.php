@@ -3,32 +3,29 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Admission extends Model
 {
     protected $fillable = [
-        'created_by',
-        'academic_year',
         'title',
         'description',
-        'requirements',
-        'registration_start_date',
-        'registration_end_date',
-        'registration_url',
+        'start_date',
+        'end_date',
         'status',
+        'academic_year',
     ];
 
     protected function casts(): array
     {
         return [
-            'registration_start_date' => 'date',
-            'registration_end_date' => 'date',
+            'start_date' => 'date',
+            'end_date' => 'date',
         ];
     }
 
-    public function createdBy(): BelongsTo
+    public function applications(): HasMany
     {
-        return $this->belongsTo(User::class, 'created_by');
+        return $this->hasMany(AdmissionApplication::class);
     }
 }

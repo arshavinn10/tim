@@ -3,10 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\Admission;
+use App\Models\AdmissionApplication;
 use App\Models\Berita;
 use App\Models\ContactMessage;
-use App\Models\Extracurricular;
-use App\Models\ExtracurricularEntry;
 use App\Models\Facility;
 use App\Models\GalleryItem;
 use App\Models\Keahlian;
@@ -14,7 +13,6 @@ use App\Models\Prestasi;
 use App\Models\SchoolProfile;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class AllModelsSeeder extends Seeder
@@ -23,62 +21,53 @@ class AllModelsSeeder extends Seeder
     {
         $now = now();
 
-        DB::table('users')->updateOrInsert(
+        $admin = User::updateOrCreate(
             ['email' => 'Admin01@gmail.com'],
             [
                 'name' => 'Admin 1',
-                'role' => User::ROLE_ADMIN,
-                'email_verified_at' => $now,
                 'password' => Hash::make('ADMIN 01'),
-                'remember_token' => null,
-                'created_at' => $now,
-                'updated_at' => $now,
             ],
         );
-
-        $admin = User::where('email', 'Admin01@gmail.com')->firstOrFail();
 
         SchoolProfile::updateOrCreate(
             ['school_name' => 'SMK Contoh Indonesia'],
             [
-                'history' => 'Sekolah ini berdiri untuk menyediakan pendidikan vokasi berkualitas.',
-                'vision' => 'Menjadi sekolah kejuruan unggul dan berkarakter.',
-                'mission' => "Melaksanakan pendidikan berbasis kompetensi.\nMengembangkan karakter dan kepedulian siswa.",
-                'principal_name' => 'Drs. Ahmad Hidayat',
                 'address' => 'Jl. Pendidikan No. 1, Indonesia',
                 'phone' => '081234567890',
                 'email' => 'info@smkcontoh.sch.id',
+                'logo' => '',
+                'description' => 'Sekolah ini berdiri untuk menyediakan pendidikan vokasi berkualitas.',
+                'vision' => 'Menjadi sekolah kejuruan unggul dan berkarakter.',
+                'mission' => "Melaksanakan pendidikan berbasis kompetensi.\nMengembangkan karakter dan kepedulian siswa.",
+                'principal_name' => 'Drs. Ahmad Hidayat',
+                'principal_photo' => '',
             ],
         );
 
         Keahlian::updateOrCreate(
-            ['slug' => 'rekayasa-perangkat-lunak'],
+            ['name' => 'Rekayasa Perangkat Lunak'],
             [
-                'created_by' => $admin->id,
-                'name' => 'Rekayasa Perangkat Lunak',
                 'description' => 'Mempelajari pengembangan perangkat lunak dan teknologi informasi.',
-                'is_active' => true,
+                'image' => '',
             ],
         );
 
         Facility::updateOrCreate(
-            ['slug' => 'laboratorium-komputer'],
+            ['name' => 'Laboratorium Komputer'],
             [
-                'created_by' => $admin->id,
-                'name' => 'Laboratorium Komputer',
                 'description' => 'Laboratorium untuk praktik pemrograman dan jaringan.',
-                'is_active' => true,
+                'image' => '',
             ],
         );
 
         Berita::updateOrCreate(
             ['slug' => 'penerimaan-siswa-baru'],
             [
-                'created_by' => $admin->id,
-                'type' => 'news',
+                'user_id' => $admin->id,
+                'type' => 'pengumuman',
                 'title' => 'Penerimaan Siswa Baru',
-                'excerpt' => 'Informasi terbaru mengenai penerimaan peserta didik baru.',
-                'body' => 'Pendaftaran akan dibuka sesuai jadwal yang tercantum pada halaman penerimaan.',
+                'content' => 'Pendaftaran akan dibuka sesuai jadwal yang tercantum pada halaman penerimaan.',
+                'thumbnail' => '',
                 'status' => 'published',
                 'published_at' => $now,
             ],
@@ -87,22 +76,18 @@ class AllModelsSeeder extends Seeder
         Prestasi::updateOrCreate(
             ['title' => 'Juara Lomba Kompetensi Siswa'],
             [
-                'created_by' => $admin->id,
                 'description' => 'Siswa meraih juara pada lomba tingkat kabupaten.',
                 'achievement_date' => '2026-10-15',
-                'is_published' => true,
+                'image' => '',
             ],
         );
 
         Admission::updateOrCreate(
-            ['academic_year' => '2027/2028', 'title' => 'Penerimaan Peserta Didik Baru'],
+            ['title' => 'Penerimaan Peserta Didik Baru'],
             [
-                'created_by' => $admin->id,
                 'description' => 'Informasi pendaftaran peserta didik baru tahun ajaran 2027/2028.',
-                'requirements' => "- Akta kelahiran\n- Kartu keluarga\n- Ijazah atau surat keterangan lulus",
-                'registration_start_date' => '2027-05-01',
-                'registration_end_date' => '2027-06-30',
-                'registration_url' => 'https://smkcontoh.sch.id/ppdb',
+                'start_date' => '2026-12-01',
+                'end_date' => '2027-01-31',
                 'status' => 'published',
             ],
         );
@@ -110,25 +95,30 @@ class AllModelsSeeder extends Seeder
         GalleryItem::updateOrCreate(
             ['title' => 'Kegiatan Belajar Mengajar'],
             [
-                'created_by' => $admin->id,
-                'media_type' => 'image',
-                'caption' => 'Suasana kegiatan belajar mengajar di sekolah.',
-                'media_source' => '/images/gallery/kegiatan-belajar.jpg',
-                'is_published' => true,
+                'description' => 'Suasana kegiatan belajar mengajar di sekolah.',
+                'image' => '/images/gallery/kegiatan-belajar.jpg',
             ],
         );
 
-        foreach (Extracurricular::all() as $extracurricular) {
-            ExtracurricularEntry::updateOrCreate(
-                ['slug' => $extracurricular->slug],
-                [
-                    'created_by' => $admin->id,
-                    'name' => $extracurricular->title,
-                    'description' => $extracurricular->text,
-                    'is_active' => true,
-                ],
-            );
-        }
+        $major = Keahlian::where('name', 'Rekayasa Perangkat Lunak')->firstOrFail();
+        $admission = Admission::where('title', 'Penerimaan Peserta Didik Baru')->firstOrFail();
+
+        AdmissionApplication::updateOrCreate(
+            ['nisn' => '1234567890'],
+            [
+                'admission_id' => $admission->id,
+                'major_id' => $major->id,
+                'applicant_name' => 'Calon Peserta Didik',
+                'birth_place' => 'Bandung',
+                'birth_date' => '2010-01-01',
+                'gender' => 'Laki-laki',
+                'email' => 'calon@example.com',
+                'phone' => '081234567891',
+                'address' => 'Jl. Contoh No. 2, Bandung',
+                'origin_school' => 'SMP Contoh',
+                'status' => 'pending',
+            ],
+        );
 
         ContactMessage::updateOrCreate(
             ['email' => 'orangtua@example.com', 'name' => 'Orang Tua Siswa'],

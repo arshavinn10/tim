@@ -15,10 +15,6 @@ class User extends Authenticatable implements FilamentUser
 {
     use HasApiTokens, HasFactory, Notifiable;
 
-    public const ROLE_ADMIN = 'admin';
-
-    public const ROLE_CUSTOMER = 'customer';
-
     protected $fillable = [
         'name',
         'email',
@@ -27,42 +23,15 @@ class User extends Authenticatable implements FilamentUser
 
     protected $hidden = [
         'password',
-        'remember_token',
     ];
 
     protected $casts = [
-        'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
 
-    public function kehalian(): HasMany
+    public function posts(): HasMany
     {
-        return $this->hasMany(Keahlian::class, 'created_by');
-    }
-
-    public function facilities(): HasMany
-    {
-        return $this->hasMany(Facility::class, 'created_by');
-    }
-
-    public function berita(): HasMany
-    {
-        return $this->hasMany(Berita::class, 'created_by');
-    }
-
-    public function prestasi(): HasMany
-    {
-        return $this->hasMany(Prestasi::class, 'created_by');
-    }
-
-    public function admissions(): HasMany
-    {
-        return $this->hasMany(Admission::class, 'created_by');
-    }
-
-    public function galleryItems(): HasMany
-    {
-        return $this->hasMany(GalleryItem::class, 'created_by');
+        return $this->hasMany(Berita::class);
     }
 
     public function extracurricularEntries(): HasMany
@@ -72,6 +41,6 @@ class User extends Authenticatable implements FilamentUser
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $panel->getId() === 'admin' && $this->role === self::ROLE_ADMIN;
+        return $panel->getId() === 'admin';
     }
 }

@@ -7,26 +7,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Keahlian extends Model
 {
-    protected $table = 'kehalian';
+    protected $table = 'majors';
 
     protected $fillable = [
-        'created_by',
         'name',
-        'slug',
         'description',
-        'image_path',
+        'image',
+        'slug',
         'is_active',
     ];
-
-    protected function casts(): array
-    {
-        return [
-            'is_active' => 'boolean',
-        ];
-    }
-
-    public function createdBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'created_by');
-    }
 }
