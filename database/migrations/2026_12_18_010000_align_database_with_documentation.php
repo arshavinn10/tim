@@ -15,20 +15,36 @@ return new class extends Migration
         $this->renameTableIfExists('gallery_items', 'galleries');
 
         Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['role', 'email_verified_at', 'remember_token']);
+            foreach (['role', 'email_verified_at', 'remember_token'] as $column) {
+                if (Schema::hasColumn('users', $column)) {
+                    $table->dropColumn($column);
+                }
+            }
         });
 
         Schema::table('school_profiles', function (Blueprint $table) {
-            $table->dropColumn('history');
-            $table->renameColumn('logo_path', 'logo');
-            $table->text('description')->after('logo');
-            $table->string('principal_photo')->after('principal_name');
+            if (Schema::hasColumn('school_profiles', 'history')) {
+                $table->dropColumn('history');
+            }
+            if (Schema::hasColumn('school_profiles', 'logo_path') && ! Schema::hasColumn('school_profiles', 'logo')) {
+                $table->renameColumn('logo_path', 'logo');
+            }
+            if (! Schema::hasColumn('school_profiles', 'description')) {
+                $table->text('description')->after('logo');
+            }
+            if (! Schema::hasColumn('school_profiles', 'principal_photo')) {
+                $table->string('principal_photo')->after('principal_name');
+            }
         });
 
         Schema::table('majors', function (Blueprint $table) {
             if (Schema::getConnection()->getDriverName() !== 'sqlite') {
-                $table->dropForeign(['created_by']);
-                $table->dropUnique('kehalian_slug_unique');
+                if (collect(Schema::getForeignKeys('majors'))->contains(fn (array $key) => in_array('created_by', $key['columns'], true))) {
+                    $table->dropForeign(['created_by']);
+                }
+                if (collect(Schema::getIndexes('majors'))->contains(fn (array $index) => $index['name'] === 'kehalian_slug_unique')) {
+                    $table->dropUnique('kehalian_slug_unique');
+                }
                 $table->dropColumn(['created_by', 'slug', 'is_active']);
             }
             $table->renameColumn('image_path', 'image');
