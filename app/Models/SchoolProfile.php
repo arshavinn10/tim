@@ -8,13 +8,14 @@ class SchoolProfile extends Model
 {
     protected $fillable = [
         'school_name',
-        'history',
-        'vision',
-        'mission',
-        'principal_name',
         'address',
         'phone',
         'email',
-        'logo_path',
+        'logo',
+        'description',
+        'vision',
+        'mission',
+        'principal_name',
+        'principal_photo',
     ];
 }

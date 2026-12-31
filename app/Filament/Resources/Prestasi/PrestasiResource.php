@@ -7,16 +7,12 @@ use App\Filament\Resources\Prestasi\Pages\ManagePrestasi;
 use App\Models\Prestasi;
 use BackedEnum;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\ToggleColumn;
-use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
 class PrestasiResource extends Resource
@@ -24,6 +20,8 @@ class PrestasiResource extends Resource
     use HasContentTableActions;
 
     protected static ?string $model = Prestasi::class;
+
+    protected static ?string $slug = 'achievements';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTrophy;
 
@@ -52,12 +50,10 @@ class PrestasiResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Hidden::make('created_by')->default(fn (): ?int => auth()->id()),
-            TextInput::make('title')->label('Nama prestasi')->required()->maxLength(200),
+            TextInput::make('title')->label('Nama prestasi')->required()->maxLength(255),
             Textarea::make('description')->label('Deskripsi')->rows(6)->columnSpanFull(),
             DatePicker::make('achievement_date')->label('Tanggal prestasi'),
-            TextInput::make('image_path')->label('Path gambar')->maxLength(255),
-            Toggle::make('is_published')->label('Tampilkan di website')->default(true),
+            TextInput::make('image')->label('Path gambar')->maxLength(255),
         ]);
     }
 
@@ -66,13 +62,6 @@ class PrestasiResource extends Resource
         return static::contentTable($table, [
             TextColumn::make('title')->label('Prestasi')->searchable()->sortable(),
             TextColumn::make('achievement_date')->label('Tanggal')->date()->sortable(),
-            TextColumn::make('createdBy.name')->label('Dibuat oleh')->toggleable(),
-            ToggleColumn::make('is_published')->label('Ditampilkan'),
-        ], [
-            TernaryFilter::make('is_published')
-                ->label('Status publikasi')
-                ->trueLabel('Ditampilkan')
-                ->falseLabel('Disembunyikan'),
         ]);
     }
 

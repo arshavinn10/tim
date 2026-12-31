@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Admission;
+use App\Models\Keahlian;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
@@ -20,7 +22,8 @@ class SchoolContentDatabaseTest extends TestCase
             'posts',
             'achievements',
             'admissions',
-            'gallery_items',
+            'admission_applications',
+            'galleries',
             'extracurriculars',
         ] as $table) {
             $this->assertTrue(Schema::hasTable($table), "Expected table [{$table}] to exist.");
@@ -36,14 +39,16 @@ class SchoolContentDatabaseTest extends TestCase
             'type' => 'berita',
             'title' => 'Berita Sekolah',
             'slug' => 'berita-sekolah',
-            'body' => 'Isi berita.',
+            'content' => 'Isi berita.',
+            'thumbnail' => '',
+            'status' => 'draft',
         ]);
 
         $user->delete();
 
         $this->assertDatabaseHas('posts', [
             'id' => $post->id,
-            'created_by' => null,
+            'user_id' => null,
         ]);
     }
 
@@ -51,7 +56,7 @@ class SchoolContentDatabaseTest extends TestCase
     {
         $this->get('/admin/posts')->assertRedirect('/admin/login');
 
-        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $admin = User::factory()->create();
         $this->actingAs($admin);
 
         foreach ([
@@ -61,10 +66,58 @@ class SchoolContentDatabaseTest extends TestCase
             '/admin/posts',
             '/admin/achievements',
             '/admin/admissions',
-            '/admin/gallery-items',
+            '/admin/galleries',
             '/admin/extracurriculars',
         ] as $uri) {
             $this->get($uri)->assertOk();
         }
+    }
+
+    public function test_pmb_form_is_available(): void
+    {
+        $this->get('/pmb')->assertOk()->assertSee('Formulir Pendaftaran PMB');
+    }
+
+    public function test_pmb_application_can_be_submitted(): void
+    {
+        $admission = Admission::create([
+            'title' => 'Penerimaan Aktif',
+            'description' => 'Periode pengujian',
+            'start_date' => now()->subDay(),
+            'end_date' => now()->addDay(),
+            'status' => 'published',
+            'academic_year' => '2026/2027',
+        ]);
+
+        $major = Keahlian::create([
+            'name' => 'Jurusan Pengujian',
+            'description' => 'Jurusan pengujian',
+            'image' => '',
+            'slug' => 'jurusan-pengujian',
+            'is_active' => true,
+        ]);
+
+        $this->post('/pmb', [
+            'admission_id' => $admission->id,
+            'major_id' => $major->id,
+            'applicant_name' => 'Calon Peserta',
+            'nisn' => '1234567890',
+            'birth_place' => 'Bogor',
+            'birth_date' => '2010-01-01',
+            'gender' => 'Laki-laki',
+            'email' => 'calon@example.test',
+            'phone' => '081234567890',
+            'address' => 'Jl. Pengujian',
+            'origin_school' => 'SMP Pengujian',
+        ])
+            ->assertRedirect('/pmb')
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('admission_applications', [
+            'admission_id' => $admission->id,
+            'major_id' => $major->id,
+            'applicant_name' => 'Calon Peserta',
+            'status' => 'pending',
+        ]);
     }
 }

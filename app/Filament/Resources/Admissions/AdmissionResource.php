@@ -7,7 +7,6 @@ use App\Filament\Resources\Concerns\HasContentTableActions;
 use App\Models\Admission;
 use BackedEnum;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -51,22 +50,14 @@ class AdmissionResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Hidden::make('created_by')->default(fn (): ?int => auth()->id()),
-            TextInput::make('academic_year')
-                ->label('Tahun ajaran')
-                ->placeholder('2026/2027')
-                ->required()
-                ->maxLength(9),
-            TextInput::make('title')->label('Judul')->required()->maxLength(200),
+            TextInput::make('title')->label('Judul')->required()->maxLength(255),
             Textarea::make('description')->label('Deskripsi')->rows(4)->columnSpanFull(),
-            Textarea::make('requirements')->label('Persyaratan dan alur pendaftaran')->rows(8)->columnSpanFull(),
-            DatePicker::make('registration_start_date')
+            DatePicker::make('start_date')
                 ->label('Tanggal mulai')
-                ->rules(['nullable', 'date', 'before_or_equal:registration_end_date']),
-            DatePicker::make('registration_end_date')
+                ->rules(['nullable', 'date', 'before_or_equal:end_date']),
+            DatePicker::make('end_date')
                 ->label('Tanggal akhir')
-                ->rules(['nullable', 'date', 'after_or_equal:registration_start_date']),
-            TextInput::make('registration_url')->label('Tautan pendaftaran')->url()->maxLength(255),
+                ->rules(['nullable', 'date', 'after_or_equal:start_date']),
             Select::make('status')
                 ->label('Status')
                 ->options(['draft' => 'Draf', 'published' => 'Terbit'])
@@ -79,10 +70,9 @@ class AdmissionResource extends Resource
     {
         return static::contentTable($table, [
             TextColumn::make('title')->label('Judul')->searchable()->sortable(),
-            TextColumn::make('academic_year')->label('Tahun ajaran')->sortable(),
             TextColumn::make('status')->label('Status')->badge(),
-            TextColumn::make('registration_start_date')->label('Mulai')->date()->sortable(),
-            TextColumn::make('registration_end_date')->label('Berakhir')->date()->sortable(),
+            TextColumn::make('start_date')->label('Mulai')->date()->sortable(),
+            TextColumn::make('end_date')->label('Berakhir')->date()->sortable(),
         ], [
             SelectFilter::make('status')
                 ->label('Status')
